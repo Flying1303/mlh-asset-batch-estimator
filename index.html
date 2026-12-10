@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Batch Estimator</title>
+</head>
+<body>
+<main>
+<h1>Asset Batch Estimator</h1>
+<form id="estimator">
+<label for="count">Asset count</label>
+<input id="count" type="number" value="8" min="1" step="1" required>
+<label for="minutes">Minutes per asset</label>
+<input id="minutes" type="number" value="45" min="0" step="any" required>
+<label for="buffer">Review buffer (%)</label>
+<input id="buffer" type="number" value="20" min="0" step="any" required>
+<button type="submit">Estimate</button>
+</form>
+<p id="status" role="status" aria-live="polite">Enter values and select Estimate.</p>
+</main>
+<script>
+document.querySelector("#estimator").addEventListener("submit", event => {
+  event.preventDefault();
+  const count = document.querySelector("#count").valueAsNumber;
+  const minutes = document.querySelector("#minutes").valueAsNumber;
+  const buffer = document.querySelector("#buffer").valueAsNumber;
+  const status = document.querySelector("#status");
+  if (![count, minutes, buffer].every(Number.isFinite) || count <= 0 ||
+      !Number.isInteger(count) || minutes < 0 || buffer < 0) {
+    status.textContent = "Enter a positive whole asset count and nonnegative minutes and buffer.";
+    return;
+  }
+  const base = count * minutes / 60;
+  status.textContent = `Base: ${base.toFixed(2)} hours. Buffered: ${(base * (1 + buffer / 100)).toFixed(2)} hours.`;
+});
+</script>
+</body>
+</html>
